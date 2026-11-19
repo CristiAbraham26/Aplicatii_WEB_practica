@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoLab Gimnaziu — Colecție Interactivă H5P (Etapa S1-E4)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">△</div>
+        <div>
+          <h1>GeoLab Gimnaziu • Modulul I (S1-E4)</h1>
+          <p>Geometrie plană dinamică (Clasa a VI-a) • Standard H5P / xAPI</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="lesson-switcher" role="tablist" aria-label="Selectare lecție">
+          <button class="lesson-btn active" data-lesson="angles" onclick="selectLesson('angles')">
+            1. Unghiurile Triunghiului
+          </button>
+          <button class="lesson-btn" data-lesson="lines" onclick="selectLesson('lines')">
+            2. Linii Importante & Concurență
+          </button>
+          <button class="lesson-btn" data-lesson="congruence" onclick="selectLesson('congruence')">
+            3. Triunghiuri Particulare
+          </button>
+        </div>
+
+        <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Comută tema Light / Dark">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- Bara etapelor pedagogice (conform Cap. 4.3 din caiet) -->
+    <nav class="pedagogy-bar">
+      <button class="step-pill active" data-step="explore" onclick="selectStep('explore')">
+        <span class="step-num">1</span> Explorare Liberă
+      </button>
+      <button class="step-pill" data-step="challenge" onclick="selectStep('challenge')">
+        <span class="step-num">2</span> Provocări Ghidate
+      </button>
+      <button class="step-pill" data-step="assessment" onclick="selectStep('assessment')">
+        <span class="step-num">3</span> Autoevaluare H5P
+      </button>
+
+      <div class="xapi-badge" id="xapiStatus" title="Integrare H5P / xAPI activă">
+        <span class="pulse-dot"></span> H5P xAPI Activ
+      </div>
+    </nav>
+
+    <!-- Zona Principală de Lucru (Canvas + Panou Control) -->
+    <main class="workspace-grid" id="workspaceView">
+      <section class="canvas-stage">
+        <div class="canvas-toolbar">
+          <label class="tool-chip">
+            <input type="checkbox" id="snapGrid" onchange="draw()" />
+            <span>Grilă magnetică (Snap)</span>
+          </label>
+          <label class="tool-chip">
+            <input type="checkbox" id="showAnglesArc" checked onchange="draw()" />
+            <span>Arce unghiuri</span>
+          </label>
+          <label class="tool-chip">
+            <input type="checkbox" id="showCoords" onchange="draw()" />
+            <span>Coordonate</span>
+          </label>
+          <button class="tool-btn" onclick="resetLesson()">↺ Resetează figura</button>
+        </div>
+
+        <div class="canvas-container">
+          <canvas id="geoCanvas"></canvas>
+          <div class="floating-hint" id="floatingHint">
+            Trage de vârfurile A, B sau C pentru a observa invarianța sumei unghiurilor.
+          </div>
+        </div>
+      </section>
+
+      <aside class="control-sidebar">
+        <!-- Card Provocare Ghidată (Pasul 2) -->
+        <div class="glass-card challenge-card hidden" id="challengeCard">
+          <div class="card-header">
+            <span class="tag-pill">Sarcina <span id="chalIndex">1</span>/3</span>
+            <span class="score-mini" id="chalProgress">0 / 3 finalizate</span>
+          </div>
+          <p class="chal-desc" id="chalDesc"></p>
+          <div class="chal-feedback pending" id="chalFeedback">
+            ⏳ Deformează triunghiul pentru a îndeplini condiția...
+          </div>
+          <button class="primary-btn hidden" id="nextChalBtn" onclick="nextChallenge()">
+            Următoarea sarcină ➔
+          </button>
+        </div>
+
+        <!-- Card Straturi Didactice & Parametri -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h2>Straturi & Controale</h2>
+          </div>
+          <div id="dynamicControls"></div>
+        </div>
+
+        <!-- Card Proprietăți & Teoreme în timp real -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h2>Proprietăți Calculate</h2>
+          </div>
+          <div id="dynamicMetrics" class="metrics-list"></div>
+          <div id="theoremBanner" class="theorem-banner"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Pasul 3: Autoevaluare (Task-based assessment + raportare xAPI) -->
+    <section class="assessment-view hidden" id="assessmentView">
+      <div class="assessment-header">
+        <div>
+          <h2 id="quizTitle">Autoevaluare Formativă — Modulul I</h2>
+          <p>Verifică concluziile descoperite pe construcția geometrică. Scorul este transmis automat prin xAPI către Moodle.</p>
+        </div>
+        <div class="grade-pill" id="gradeDisplay">Punctaj: —</div>
+      </div>
+
+      <div id="quizContainer" class="quiz-grid"></div>
+
+      <div class="assessment-footer">
+        <button class="primary-btn large" onclick="submitAssessment()">
+          Trimite Răspunsurile și Înregistrează Scorul (xAPI)
+        </button>
+      </div>
+
+      <div class="xapi-console hidden" id="xapiConsole">
+        <div class="console-header">
+          <span>📡 Declarație xAPI emisă către LMS (H5P Event)</span>
+          <button class="copy-btn" onclick="copyXapi()">Copiază JSON</button>
+        </div>
+        <pre id="xapiOutput"></pre>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
