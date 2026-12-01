@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GeoLab Gimnaziu — Colecție Interactivă H5P (Etapa S1-E4)</title>
+  <title>GeoLab Gimnaziu — Colecție Completă 2D (Etapa S1-E5)</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -11,31 +11,37 @@
     <!-- Top Bar -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">△</div>
         <div>
-          <h1>GeoLab Gimnaziu • Modulul I (S1-E4)</h1>
-          <p>Geometrie plană dinamică (Clasa a VI-a) • Standard H5P / xAPI</p>
+          <h1>GeoLab Gimnaziu • Colecție Completă 2D (11 Aplicații)</h1>
+          <p>Toate figurile geometrice plane din gimnaziu (Clasele V–VIII)</p>
         </div>
       </div>
 
       <div class="topbar-actions">
-        <div class="lesson-switcher" role="tablist" aria-label="Selectare lecție">
-          <button class="lesson-btn active" data-lesson="angles" onclick="selectLesson('angles')">
-            1. Unghiurile Triunghiului
-          </button>
-          <button class="lesson-btn" data-lesson="lines" onclick="selectLesson('lines')">
-            2. Linii Importante & Concurență
-          </button>
-          <button class="lesson-btn" data-lesson="congruence" onclick="selectLesson('congruence')">
-            3. Triunghiuri Particulare
-          </button>
+        <div class="global-progress" id="globalProgress" title="Progres total în colecție">
+          🏆 <span>0/33</span> provocări • <span>0/11</span> teste
         </div>
-
         <button class="icon-btn" id="themeToggle" onclick="toggleTheme()" title="Comută tema Light / Dark">
           🌙
         </button>
       </div>
     </header>
+
+    <!-- Selector de Categorii și Aplicații (12 module 2D) -->
+    <section class="catalog-nav">
+      <div class="category-tabs" role="tablist" aria-label="Categorii geometrie 2D">
+        <button class="cat-tab active" data-cat="triangles" onclick="selectCategory('triangles')">
+          Triunghiuri & Teoreme (4)
+        </button>
+        <button class="cat-tab" data-cat="quads" onclick="selectCategory('quads')">
+          Patrulatere (5)
+        </button>
+        <button class="cat-tab" data-cat="polygons" onclick="selectCategory('polygons')">
+          Poligoane Regulate & Cerc (2)
+        </button>
+      </div>
+      <div class="lesson-switcher" id="lessonSwitcher" role="tablist" aria-label="Selectare aplicație"></div>
+    </section>
 
     <!-- Bara etapelor pedagogice (conform Cap. 4.3 din caiet) -->
     <nav class="pedagogy-bar">
@@ -46,31 +52,27 @@
         <span class="step-num">2</span> Provocări Ghidate
       </button>
       <button class="step-pill" data-step="assessment" onclick="selectStep('assessment')">
-        <span class="step-num">3</span> Autoevaluare H5P
+        <span class="step-num">3</span> Autoevaluare
       </button>
-
-      <div class="xapi-badge" id="xapiStatus" title="Integrare H5P / xAPI activă">
-        <span class="pulse-dot"></span> H5P xAPI Activ
-      </div>
     </nav>
 
     <!-- Zona Principală de Lucru (Canvas + Panou Control) -->
     <main class="workspace-grid" id="workspaceView">
       <section class="canvas-stage">
         <div class="canvas-toolbar">
-          <label class="tool-chip">
-            <input type="checkbox" id="snapGrid" onchange="draw()" />
-            <span>Grilă magnetică (Snap)</span>
-          </label>
-          <label class="tool-chip">
-            <input type="checkbox" id="showAnglesArc" checked onchange="draw()" />
-            <span>Arce unghiuri</span>
-          </label>
-          <label class="tool-chip">
-            <input type="checkbox" id="showCoords" onchange="draw()" />
-            <span>Coordonate</span>
-          </label>
-          <button class="tool-btn" onclick="resetLesson()">↺ Resetează figura</button>
+          <div class="active-app-title" id="activeAppTitle">1. Triunghiul & Unghiuri</div>
+          <div class="toolbar-right">
+            <label class="tool-chip">
+              <input type="checkbox" id="showAnglesArc" checked onchange="draw()" />
+              <span>Arce unghiuri</span>
+            </label>
+            <label class="tool-chip">
+              <input type="checkbox" id="showCoords" onchange="draw()" />
+              <span>Coordonate</span>
+            </label>
+            <button class="tool-btn" onclick="exportCanvasPNG()" title="Descarcă figura ca PNG">📷 Export PNG</button>
+            <button class="tool-btn" onclick="resetLesson()">↺ Resetează</button>
+          </div>
         </div>
 
         <div class="canvas-container">
@@ -90,17 +92,25 @@
           </div>
           <p class="chal-desc" id="chalDesc"></p>
           <div class="chal-feedback pending" id="chalFeedback">
-            ⏳ Deformează triunghiul pentru a îndeplini condiția...
+            ⏳ Modifică figura pentru a îndeplini condiția...
           </div>
           <button class="primary-btn hidden" id="nextChalBtn" onclick="nextChallenge()">
             Următoarea sarcină ➔
           </button>
         </div>
 
-        <!-- Card Straturi Didactice & Parametri -->
+        <!-- Card Presetări / Parametri speciali -->
+        <div class="glass-card hidden" id="presetsCard">
+          <div class="card-header">
+            <h2 id="presetsTitle">Opțiuni & Forme Predefinite</h2>
+          </div>
+          <div id="presetButtons"></div>
+        </div>
+
+        <!-- Card Straturi Didactice -->
         <div class="glass-card">
           <div class="card-header">
-            <h2>Straturi & Controale</h2>
+            <h2>Straturi Vizuale</h2>
           </div>
           <div id="dynamicControls"></div>
         </div>
@@ -113,6 +123,14 @@
           <div id="dynamicMetrics" class="metrics-list"></div>
           <div id="theoremBanner" class="theorem-banner"></div>
         </div>
+
+        <!-- Card Formule Cheie -->
+        <div class="glass-card formula-card">
+          <div class="card-header">
+            <h2>Formule & Teorie Rapidă</h2>
+          </div>
+          <div id="formulaBox" class="formula-list"></div>
+        </div>
       </aside>
     </main>
 
@@ -120,8 +138,8 @@
     <section class="assessment-view hidden" id="assessmentView">
       <div class="assessment-header">
         <div>
-          <h2 id="quizTitle">Autoevaluare Formativă — Modulul I</h2>
-          <p>Verifică concluziile descoperite pe construcția geometrică. Scorul este transmis automat prin xAPI către Moodle.</p>
+          <h2 id="quizTitle">Autoevaluare Formativă</h2>
+          <p>Verifică concluziile descoperite pe construcția geometrică și obține punctajul instant.</p>
         </div>
         <div class="grade-pill" id="gradeDisplay">Punctaj: —</div>
       </div>
@@ -130,16 +148,8 @@
 
       <div class="assessment-footer">
         <button class="primary-btn large" onclick="submitAssessment()">
-          Trimite Răspunsurile și Înregistrează Scorul (xAPI)
+          Verifică Răspunsurile
         </button>
-      </div>
-
-      <div class="xapi-console hidden" id="xapiConsole">
-        <div class="console-header">
-          <span>📡 Declarație xAPI emisă către LMS (H5P Event)</span>
-          <button class="copy-btn" onclick="copyXapi()">Copiază JSON</button>
-        </div>
-        <pre id="xapiOutput"></pre>
       </div>
     </section>
   </div>
